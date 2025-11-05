@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="fas fa-robot me-3"></i>AI-Powered ATS
+            </h1>
+            <p class="lead text-muted">Upload job descriptions and CVs to get intelligent candidate rankings</p>
+        </div>
+
+        <div class="card shadow-lg border-0">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-upload me-2"></i>Upload Documents
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <form id="uploadForm" action="{{ url_for('upload_files') }}" method="post" enctype="multipart/form-data">
+                    <!-- Job Description Section -->
+                    <div class="mb-4">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-briefcase me-2"></i>Job Description
+                        </h5>
+                        
+                        <ul class="nav nav-tabs" id="jobTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="file-tab" data-bs-toggle="tab" data-bs-target="#file-pane" type="button">
+                                    <i class="fas fa-file me-1"></i>Upload File
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="text-tab" data-bs-toggle="tab" data-bs-target="#text-pane" type="button">
+                                    <i class="fas fa-keyboard me-1"></i>Paste Text
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content mt-3">
+                            <div class="tab-pane fade show active" id="file-pane">
+                                <div class="upload-area">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <h6>Upload Job Description</h6>
+                                    <p class="text-muted">Supports PDF, DOC, DOCX, TXT files</p>
+                                    <input type="file" class="form-control" name="job_description" accept=".pdf,.doc,.docx,.txt">
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="text-pane">
+                                <textarea class="form-control" name="job_text" rows="8" placeholder="Paste your job description here..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CVs Section -->
+                    <div class="mb-4">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-users me-2"></i>Candidate CVs/Resumes
+                        </h5>
+                        <div class="upload-area">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <h6>Upload Multiple CVs</h6>
+                            <p class="text-muted">Select multiple CV files to analyze</p>
+                            <input type="file" class="form-control" name="cvs" multiple accept=".pdf,.doc,.docx,.txt" required>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-analytics me-2"></i>Analyze & Rank Candidates
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                        <h5>AI-Powered Analysis</h5>
+                        <p class="text-muted">Advanced NLP algorithms analyze content similarity and skill matching</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                        <h5>Detailed Scoring</h5>
+                        <p class="text-muted">Comprehensive scoring based on skills, experience, and content relevance</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-file-alt fa-3x text-info mb-3"></i>
+                        <h5>Multiple Formats</h5>
+                        <p class="text-muted">Supports PDF, DOC, DOCX, and TXT file formats</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+    submitBtn.disabled = true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}ATS Results - Candidate Rankings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-primary">
+                <i class="fas fa-trophy me-2"></i>Candidate Rankings
+            </h2>
+            <div class="btn-group">
+                <div class="dropdown me-2">
+                    <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-download me-2"></i>Export Results
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('export_excel') }}">
+                            <i class="fas fa-file-excel me-2"></i>Excel (.xlsx)
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('export_csv') }}">
+                            <i class="fas fa-file-csv me-2"></i>CSV (.csv)
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('export_summary') }}">
+                            <i class="fas fa-chart-bar me-2"></i>Summary Report
+                        </a></li>
+                    </ul>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-plus me-2"></i>New Analysis
+                </a>
+            </div>
+        </div>
+
+        <!-- Job Description Summary -->
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="fas fa-briefcase me-2"></i>Job Description Summary
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">{{ job_description }}</p>
+            </div>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ results|length }}</h3>
+                        <p class="mb-0">Total Candidates</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ results|selectattr('overall_score', 'ge', 80)|list|length }}</h3>
+                        <p class="mb-0">Excellent Matches</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ results|selectattr('overall_score', 'ge', 60)|selectattr('overall_score', 'lt', 80)|list|length }}</h3>
+                        <p class="mb-0">Good Matches</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ results|selectattr('overall_score', 'lt', 60)|list|length }}</h3>
+                        <p class="mb-0">Needs Review</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidate Results -->
+        {% for result in results %}
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-3 fs-6">#{{ result.rank }}</span>
+                    <h5 class="mb-0">{{ result.filename }}</h5>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge 
+                        {% if result.overall_score >= 80 %}bg-success
+                        {% elif result.overall_score >= 60 %}bg-info
+                        {% elif result.overall_score >= 40 %}bg-warning
+                        {% else %}bg-danger{% endif %} 
+                        fs-6 me-2">
+                        {{ result.overall_score }}%
+                    </span>
+                    <span class="text-muted small">Overall Score</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Score Breakdown -->
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3">Score Breakdown</h6>
+                        
+                        <!-- Overall Score Progress -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Overall Match</span>
+                                <span class="fw-bold">{{ result.overall_score }}%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar 
+                                    {% if result.overall_score >= 80 %}bg-success
+                                    {% elif result.overall_score >= 60 %}bg-info
+                                    {% elif result.overall_score >= 40 %}bg-warning
+                                    {% else %}bg-danger{% endif %}" 
+                                    style="width: {{ result.overall_score }}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Content Similarity -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Content Similarity</span>
+                                <span>{{ result.similarity_score }}%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-primary" style="width: {{ result.similarity_score }}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Skills Match -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Skills Match</span>
+                                <span>{{ result.skills_match_percentage }}%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: {{ result.skills_match_percentage }}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Experience Score -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Experience Match</span>
+                                <span>{{ result.experience_score }}%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-info" style="width: {{ result.experience_score }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills Analysis -->
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3">Skills Analysis</h6>
+                        
+                        <div class="mb-3">
+                            <strong>Overall Experience:</strong> 
+                            <span class="badge bg-secondary">{{ result.experience_years }} years</span>
+                            {% if result.required_experience > 0 %}
+                                (Required: {{ result.required_experience }} years)
+                            {% endif %}
+                        </div>
+
+                        {% if result.total_experience != result.experience_years %}
+                        <div class="mb-3">
+                            <strong>Stated Experience:</strong> 
+                            <span class="badge bg-info">{{ result.total_experience }} years</span>
+                        </div>
+                        {% endif %}
+
+                        {% if result.work_history_experience > 0 and result.work_history_experience != result.experience_years %}
+                        <div class="mb-3">
+                            <strong>Work History:</strong> 
+                            <span class="badge bg-success">{{ result.work_history_experience }} years</span>
+                        </div>
+                        {% endif %}
+
+                        {% if result.relevant_experience_years > 0 %}
+                        <div class="mb-3">
+                            <strong>Relevant Experience:</strong> 
+                            <span class="badge bg-warning text-dark">{{ result.relevant_experience_years }} years</span>
+                        </div>
+                        {% endif %}
+
+                        {% if result.relevant_experience %}
+                        <div class="mb-3">
+                            <strong>Technology Experience:</strong>
+                            <div class="mt-2">
+                                {% for skill, years in result.relevant_experience.items() %}
+                                <span class="badge bg-light text-dark me-1 mb-1">{{ skill }}: {{ years }}y</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if result.matched_skills %}
+                        <div class="mb-3">
+                            <strong>Matching Skills:</strong>
+                            <div class="mt-2">
+                                {% for skill in result.matched_skills %}
+                                <span class="badge bg-success me-1 mb-1">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if result.missing_skills %}
+                        <div class="mb-3">
+                            <strong>Missing Skills:</strong>
+                            <div class="mt-2">
+                                {% for skill in result.missing_skills %}
+                                <span class="badge bg-warning text-dark me-1 mb-1">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <strong>Total Skills Found:</strong> 
+                            <span class="badge bg-info">{{ result.total_skills_found }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendation -->
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="alert 
+                            {% if result.overall_score >= 80 %}alert-success
+                            {% elif result.overall_score >= 60 %}alert-info
+                            {% elif result.overall_score >= 40 %}alert-warning
+                            {% else %}alert-danger{% endif %} 
+                            mb-3">
+                            <strong>Recommendation:</strong> {{ result.recommendation }}
+                        </div>
+                        
+                        <div class="bg-light p-3 rounded">
+                            <strong>Detailed Analysis:</strong>
+                            <p class="mb-0 mt-2">{{ result.detailed_analysis }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% if not results %}
+        <div class="text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No results found</h4>
+            <p class="text-muted">Please check your uploaded files and try again.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
